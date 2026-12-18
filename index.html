@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>संस्कृतम् · Sanskrit Unveiled — Interactive Course</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="icon" href="assets/favicon.ico">
+<link rel="icon" type="image/png" sizes="180x180" href="assets/apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <img src="assets/logo-small.png" alt="Sanskrit Unveiled logo — Devanagari letter अ above a lotus" class="brand-logo">
+      <div class="brand-dev">संस्कृतम्</div>
+      <div class="brand-sub">Sanskrit Unveiled</div>
+      <div class="brand-tag">A Rapid 4-Week Journey · by Mohan Krishnamurthy</div>
+    </div>
+    <nav id="nav">
+      <a href="#/dashboard" data-view="dashboard">🏠 <span>Dashboard</span></a>
+      <a href="#/course" data-view="course">📚 <span>Course · 28 Days</span></a>
+      <a href="#/flashcards" data-view="flashcards">🎴 <span>Flashcards</span></a>
+      <a href="#/script" data-view="script">🔤 <span>Script &amp; Pronunciation</span></a>
+      <a href="#/aidboxes" data-view="aidboxes">📦 <span>Aid Boxes</span></a>
+      <a href="#/about" data-view="about">📖 <span>About the Method</span></a>
+    </nav>
+    <div class="voice-box" id="voiceBox"></div>
+    <div class="sidebar-progress">
+      <div class="sp-label">Course progress</div>
+      <div class="sp-bar"><div class="sp-fill" id="spFill"></div></div>
+      <div class="sp-text" id="spText">0 of 28 days complete</div>
+    </div>
+  </aside>
+  <div class="content">
+    <main class="main" id="main"></main>
+    <footer class="site-footer">
+      <span>© 2027&nbsp;|&nbsp;Mohan Krishnamurthy&nbsp;|&nbsp;Web App Designed by Vibe by Mistral&nbsp;|&nbsp;
+      <a href="https://www.leomohan.net" target="_blank" rel="noopener">www.leomohan.net</a></span>
+    </footer>
+  </div>
+</div>
+<div id="toast" class="toast"></div>
+<script src="data/data.js"></script>
+<script src="data/audio-manifest.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
