@@ -106,12 +106,15 @@ function bestVoice() {
   return voices.slice().sort((a, b) => voiceScore(b) - voiceScore(a))[0];
 }
 
-/* Pre-generated neural audio (Edge-TTS) with live speech-synthesis fallback */
+/* Pre-generated neural audio: Indic-Speak (Aryaman) first, Edge-TTS next,
+   live speech-synthesis as the last fallback. Manifests fill in progressively
+   as new clips are generated — missing entries simply fall through. */
 const AUDIO = window.AUDIO_MANIFEST || {};
+const AUDIO_ISPEAK = window.AUDIO_MANIFEST_ISPEAK || {};
 let currentAudio = null;
 function speak(text) {
   const t = String(text || '').trim();
-  const file = AUDIO[t];
+  const file = AUDIO_ISPEAK[t] || AUDIO[t];
   if (file) {
     if (currentAudio) { currentAudio.pause(); }
     currentAudio = new Audio(file);
