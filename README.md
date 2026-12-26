@@ -28,11 +28,13 @@ No build step, no dependencies. Either:
 ```
 sanskrit-learning-app/
 ├── index.html        # app shell (favicon links, sidebar logo, footer)
-├── css/styles.css    # theme (saffron/manuscript palette)
+├── css/styles.css    # theme (saffron/manuscript palette) and the desktop layout
+├── css/views.css     # mobile and tablet layouts, scoped to html[data-view]
+├── js/view.js        # picks the view: automatic by screen size, or the switch at top right
 ├── js/app.js         # SPA logic: router, lessons, quiz engine, flashcards, search
 ├── assets/           # logo, favicon, apple-touch icon
 └── data/data.js      # the book, parsed into structured data (window.BOOK)
 ```
 
 The book content was extracted from `Sanskrit Made Easy.docx` and parsed into
-`data/data.js` (source parser kept at build time; regenerate with `python3 parse.py`).
+`data/data.js` (source parser kept at build time; regenerate with `python3 parse.py`, then `python3 repair_tables.py`, which puts misread table cells back in their columns).
