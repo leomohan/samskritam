@@ -10,6 +10,8 @@
 <link rel="icon" type="image/png" sizes="180x180" href="assets/apple-touch-icon.png">
 <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
 <link rel="stylesheet" href="css/styles.css">
+<link rel="stylesheet" href="css/views.css">
+<script src="js/view.js"></script>
 </head>
 <body>
 <div class="app">
@@ -21,13 +23,14 @@
       <div class="brand-tag">A Rapid 4-Week Journey · by Mohan Krishnamurthy</div>
     </div>
     <nav id="nav">
-      <a href="#/dashboard" data-view="dashboard">🏠 <span>Dashboard</span></a>
-      <a href="#/course" data-view="course">📚 <span>Course · 28 Days</span></a>
-      <a href="#/flashcards" data-view="flashcards">🎴 <span>Flashcards</span></a>
-      <a href="#/script" data-view="script">🔤 <span>Script &amp; Pronunciation</span></a>
-      <a href="#/aidboxes" data-view="aidboxes">📦 <span>Aid Boxes</span></a>
-      <a href="#/about" data-view="about">📖 <span>About the Method</span></a>
+      <a href="#/dashboard" data-view="dashboard">🏠 <span class="nl">Dashboard</span><span class="ns">Home</span></a>
+      <a href="#/course" data-view="course">📚 <span class="nl">Course · 28 Days</span><span class="ns">Course</span></a>
+      <a href="#/flashcards" data-view="flashcards">🎴 <span class="nl">Flashcards</span><span class="ns">Cards</span></a>
+      <a href="#/script" data-view="script">🔤 <span class="nl">Script &amp; Pronunciation</span><span class="ns">Script</span></a>
+      <a href="#/aidboxes" data-view="aidboxes">📦 <span class="nl">Aid Boxes</span><span class="ns">Aids</span></a>
+      <a href="#/about" data-view="about">📖 <span class="nl">About the Method</span><span class="ns">About</span></a>
     </nav>
+    <button type="button" class="panel-btn" id="panelBtn" aria-expanded="false" aria-label="Audio settings and course progress">🔊</button>
     <div class="voice-box" id="voiceBox"></div>
     <div class="sidebar-progress">
       <div class="sp-label">Course progress</div>
@@ -35,7 +38,12 @@
       <div class="sp-text" id="spText">0 of 28 days complete</div>
     </div>
   </aside>
-  <div class="content">
+  <div class="content" id="content">
+    <div class="view-switch" id="viewSwitch" role="group" aria-label="Page layout">
+      <button type="button" data-view-choice="mobile" aria-pressed="false" aria-label="Mobile view" title="Mobile view"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4.5" y="1.5" width="7" height="13" rx="1.5"/><path d="M7.2 12.4h1.6"/></svg><span>Mobile</span></button>
+      <button type="button" data-view-choice="tablet" aria-pressed="false" aria-label="Tablet view" title="Tablet view"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="1.5" width="11" height="13" rx="1.5"/><path d="M7.2 12.4h1.6"/></svg><span>Tablet</span></button>
+      <button type="button" data-view-choice="desktop" aria-pressed="false" aria-label="Desktop view" title="Desktop view"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="8.5" rx="1.2"/><path d="M8 11v2.5M5 13.5h6"/></svg><span>Desktop</span></button>
+    </div>
     <main class="main" id="main"></main>
     <footer class="site-footer">
       <span>© 2027&nbsp;|&nbsp;Mohan Krishnamurthy&nbsp;|&nbsp;Web App Designed by Vibe by Mistral&nbsp;|&nbsp;
