@@ -133,7 +133,7 @@ function speakViaTTS(text) {
   window.speechSynthesis.speak(u);
 }
 function speakBtn(text) {
-  return `<button class="speak" title="Listen" onclick="speak(${JSON.stringify(text).replace(/"/g, '&quot;')})">🔊</button>`;
+  return `<button class="speak" title="Listen" aria-label="Listen" onclick="speak(${JSON.stringify(text).replace(/"/g, '&quot;')})">🔊</button>`;
 }
 function toast(msg) {
   const t = $('#toast'); t.textContent = msg; t.classList.add('show');
@@ -174,8 +174,8 @@ function renderBlocks(blocks) {
 }
 function renderTable(b) {
   const devIdx = b.headers.findIndex(h => /^Devanagari|^Sanskrit/i.test(h));
-  const rows = b.rows.map(r => '<tr>' + r.map((c, i) => `<td class="${i === devIdx ? 'devcell' : ''}">${esc(c)}</td>`).join('') + '</tr>').join('');
-  return `<table class="wordtable"><thead><tr>${b.headers.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>`;
+  const rows = b.rows.map(r => '<tr>' + r.map((c, i) => `<td class="${i === devIdx ? 'devcell' : ''}" data-label="${esc(b.headers[i])}">${esc(c)}</td>`).join('') + '</tr>').join('');
+  return `<table class="wordtable${b.headers.length > 3 ? ' many' : ''}"><thead><tr>${b.headers.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>`;
 }
 function renderDialog(b) {
   let dev = '', tr = '', en = '';
@@ -219,7 +219,7 @@ function viewDashboard() {
       <div class="stat"><div class="num">${cardsSeen}</div><div class="lbl">Cards in review</div></div>
       <div class="stat"><div class="num">${cardsKnown}</div><div class="lbl">Cards mastered</div></div>
     </div>
-    <div class="card" style="display:flex;gap:20px;align-items:center;flex-wrap:wrap">
+    <div class="card continue" style="display:flex;gap:20px;align-items:center;flex-wrap:wrap">
       <img src="assets/logo-small.png" alt="" style="width:84px;height:84px;border-radius:50%;flex-shrink:0">
       <div style="flex:1;min-width:220px">
         <h2 style="margin:0 0 4px">Continue where you left off</h2>
@@ -287,7 +287,7 @@ function renderLesson(l, tab) {
       ${l.tagline ? `<div class="tagline">${esc(l.tagline)}</div>` : ''}
     </div>
     <div class="qheader" style="margin-bottom:18px">
-      <div style="display:flex;gap:8px">
+      <div class="lesson-tabs" style="display:flex;gap:8px">
         <button class="btn ${tab === 'learn' ? '' : 'ghost'}" id="tabLearn">📖 Learn</button>
         <button class="btn ${tab === 'practice' ? '' : 'ghost'}" id="tabPractice">✍️ Practice</button>
         <a class="btn ghost" href="#/flashcards/${l.id}">🎴 Flashcards</a>
@@ -585,26 +585,32 @@ function viewAidBoxes() {
     <div class="pagehead"><h1>📦 Aid Boxes</h1>
     <p class="sub">The book's quick-reference vocabulary companions. Search across all boxes.</p></div>
     <input class="aid-search" id="aidSearch" type="search" placeholder="Search: water, फलम्, phalam, color, teacher…">
+    <div class="aid-jump" role="group" aria-label="Jump to a box">${boxes.map(b => `<button type="button" class="chip" data-jump="${esc(b.id)}">${esc(b.title.replace(/\s*\(.*$/, ''))}</button>`).join('')}</div>
     <div id="aidBody"></div>`;
   const render = q => {
     const query = (q || '').trim().toLowerCase();
     $('#aidBody').innerHTML = boxes.map(box => {
       const showBox = !query || box.title.toLowerCase().includes(query) ||
         (box.intro || '').toLowerCase().includes(query) ||
-        box.tables.some(t => t.rows.some(r => r.some(c => c.toLowerCase().includes(query))));
+        box.tables.some(t => (t.caption || '').toLowerCase().includes(query) || t.rows.some(r => r.some(c => c.toLowerCase().includes(query))));
       if (!showBox) return '';
-      return `<div class="card"><h2 style="margin-top:0">${esc(box.title)}</h2>
+      return `<div class="card" id="box-${esc(box.id)}"><h2 style="margin-top:0">${esc(box.title)}</h2>
         ${box.intro ? `<p class="block-p" style="color:var(--muted);font-size:14px">${esc(box.intro)}</p>` : ''}
         ${box.tables.map(t => highlightTable(t, query)).join('')}</div>`;
     }).join('') || '<div class="card">No matches found.</div>';
   };
   render('');
   $('#aidSearch').oninput = e => render(e.target.value);
+  document.querySelectorAll('[data-jump]').forEach(b => b.onclick = () => {
+    if ($('#aidSearch').value) { $('#aidSearch').value = ''; render(''); }
+    document.getElementById('box-' + b.dataset.jump).scrollIntoView({ behavior: 'instant' });
+  });
 }
 function highlightTable(t, q) {
   const hi = s => q && s.toLowerCase().includes(q) ? `<span class="search-hit">${esc(s)}</span>` : esc(s);
   const rows = t.rows.map(r => '<tr>' + r.map(c => `<td>${hi(c)}</td>`).join('') + '</tr>').join('');
-  return `<table class="wordtable"><thead><tr>${t.headers.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>`;
+  const top = (t.caption ? `<div class="block-h">${hi(t.caption)}</div>` : '') + (t.note ? `<p class="block-p">${esc(t.note)}</p>` : '');
+  return top + `<table class="wordtable"><thead><tr>${t.headers.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table>`;
 }
 
 /* ---------- about ---------- */
@@ -621,6 +627,28 @@ function viewAbout() {
     </div>`;
 }
 
+/* ---------------- mobile, tablet and desktop views (layout is in css/views.css) ---------------- */
+function initViews() {
+  const sw = $('#viewSwitch'), V = window.SAMSKRITAM_VIEW, btns = [...document.querySelectorAll('[data-view-choice]')];
+  const sidebar = $('#sidebar'), panelBtn = $('#panelBtn');
+  const setPanel = open => { sidebar.classList.toggle('open', open); panelBtn.setAttribute('aria-expanded', String(open)); };
+  const place = () => {
+    const v = document.documentElement.dataset.view, focused = document.activeElement;
+    // desktop: top right of the page; mobile and tablet: inside the top bar
+    if (v === 'desktop') $('#content').prepend(sw); else sidebar.insertBefore(sw, $('#nav'));
+    if (sw.contains(focused)) focused.focus();
+    btns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.viewChoice === v)));
+    setPanel(false);
+  };
+  btns.forEach(b => b.onclick = () => { V.set(b.dataset.viewChoice); window.scrollTo(0, 0); });
+  document.addEventListener('samskritam:view', place);
+  panelBtn.onclick = () => setPanel(!sidebar.classList.contains('open'));
+  document.addEventListener('click', e => { if (e.target.isConnected && !e.target.closest('#sidebar')) setPanel(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') setPanel(false); });
+  window.addEventListener('hashchange', () => setPanel(false));
+  place();
+}
+
 /* ---------------- router ---------------- */
 function updateSidebar() {
   const done = completedCount();
@@ -631,7 +659,11 @@ function updateSidebar() {
 function route() {
   const hash = location.hash.replace(/^#\//, '') || 'dashboard';
   const [view, arg] = hash.split('/');
-  document.querySelectorAll('#nav a').forEach(a => a.classList.toggle('active', a.dataset.view === view));
+  document.querySelectorAll('#nav a').forEach(a => {
+    const on = a.dataset.view === (view === 'lesson' ? 'course' : view);
+    a.classList.toggle('active', on);
+    if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+  });
   if (view === 'lesson') viewLesson(arg);
   else if (view === 'course') viewCourse();
   else if (view === 'flashcards') viewFlashcards(arg || null);
@@ -641,7 +673,8 @@ function route() {
   else viewDashboard();
   updateSidebar();
 }
-window.addEventListener('hashchange', route);
+window.addEventListener('hashchange', () => { route(); window.scrollTo({ top: 0, behavior: 'instant' }); });
 window.__app = { route, speak, get quiz() { return quiz; }, lessonById, lessonState, lessonAll: () => LESSONS };
+initViews();
 route();
 renderVoiceSettings();

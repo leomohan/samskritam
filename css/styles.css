@@ -44,7 +44,9 @@ body {
   width: 250px; flex-shrink: 0; background: linear-gradient(180deg, #fff8ec, #fdf3e0);
   border-right: 1px solid var(--line); padding: 22px 16px;
   position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; gap: 18px;
+  overflow-y: auto; /* short laptop screens: the progress bar stays reachable */
 }
+.sidebar > * { flex-shrink: 0; }
 .brand-dev { font-family: var(--dev-font); font-size: 30px; font-weight: 700; color: var(--deep); }
 .brand-sub { font-weight: 800; font-size: 17px; letter-spacing: .2px; }
 .brand-tag { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
